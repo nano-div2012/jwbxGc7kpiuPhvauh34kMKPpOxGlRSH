@@ -1,11 +1,190 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Gowes Kampung</title>
+<meta name="claude:search" content="Game balap sepeda listrik model skuter 3D di jalan kampung dan kebun, berbahasa Indonesia. Modifikasi sepeda di bengkel, lalu balapan melawan empat pembalap atau antar paket. Ada mode jelajah kota Yogyakarta dengan gang dan bisa turun jalan kaki. Ada tombol gas, rem, lompat, dan angkat ban.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
+<style>
+/* layout: kanvas penuh, HUD di sudut, tombol bulat di bawah, panel bengkel di bawah */
+:root{--ink:#fff;--gelap:#14213dd9;--aksen:#2ee6c5;--merah:#ff5d73;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#14213d;color:var(--ink);font:700 13px system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:fixed;left:50%;top:50%;width:100%;height:100%;overflow:hidden;background:#000;transform:translate(-50%,-50%)}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lapis{position:absolute;inset:0;pointer-events:none;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+.lapis>*,.klik{pointer-events:auto}
+button{font:inherit;color:var(--ink);background:var(--gelap);border:2px solid #ffffff55;border-radius:12px;padding:8px 10px;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--aksen)}
+button.pilih{border-color:var(--aksen);color:var(--aksen)}
+.kotak{background:var(--gelap);border-radius:10px;padding:6px 10px;font-variant-numeric:tabular-nums}
+#hud{display:flex;flex-direction:column;justify-content:space-between}
+.atas{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#peta{width:64px;height:96px;background:var(--gelap);border-radius:10px}
+.bar{width:96px;height:8px;background:#0006;border-radius:4px;margin-top:4px}
+#isi{height:100%;background:var(--aksen);border-radius:4px}
+#aba{position:absolute;top:12%;left:0;right:0;text-align:center;font-size:52px;font-weight:900;font-style:italic;color:var(--aksen);text-shadow:0 4px 0 #14213d;pointer-events:none}
+#kmh{text-align:center;font-size:24px;text-shadow:0 2px 4px #000}
+.bawah{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.bulat{width:56px;height:56px;font-size:12px;border-radius:50%;padding:0;background:#14213d99;pointer-events:auto}
+#kananGrup{grid-template-columns:repeat(3,auto)!important}
+.bawah .grup{display:grid;gap:8px;grid-template-columns:auto auto;align-items:end}
+#gas{border-color:var(--aksen)}
+#menu{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#menu .panel{align-self:flex-end;width:56%;max-height:80%;box-sizing:border-box}
+.panel{background:var(--gelap);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;max-height:58%;overflow:auto}
+.baris{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.baris span{width:52px}
+.warna{width:30px;height:30px;border-radius:50%;padding:0}
+.warna.pilih{border:3px solid #fff;transform:scale(1.15)}
+.misi{text-align:left}
+.unggah{background:var(--gelap);border:2px solid var(--aksen);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opsi{display:flex;align-items:center;gap:6px;width:100%}
+.opsi b{flex:1;text-align:center}
+.opsi span{width:92px!important}
+#kode2{font:inherit;text-transform:uppercase;padding:9px;border-radius:12px;border:2px solid #ffffff55;background:#0b1224;color:#fff;min-width:0;-webkit-user-select:text;user-select:text}
+#kode{font:inherit;text-transform:uppercase;padding:9px;border-radius:12px;border:2px solid #ffffff55;background:#0b1224;color:#fff;flex:1;min-width:0;-webkit-user-select:text;user-select:text}
+.misi small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+h1{margin:0;font-size:26px;font-style:italic;text-shadow:0 3px 0 #14213d}
+#besar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b1224ee;pointer-events:auto;text-align:center}
+#petaBesar{height:66%;aspect-ratio:2/3;background:var(--gelap);border-radius:12px;touch-action:none}
+#panah{display:inline-block;font-size:28px;color:#ff4fd8;text-shadow:0 1px 3px #000}
+#galeri{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b1224f2;pointer-events:auto;text-align:center}
+#isiGaleri{height:70%;width:100%;display:flex;justify-content:center}
+#isiGaleri>*{max-width:100%;max-height:100%;border-radius:10px;-webkit-touch-callout:default;user-select:auto}
+#unduh{color:#14213d;background:var(--aksen);border-radius:12px;padding:10px 14px;text-decoration:none}
+#c.burik{image-rendering:pixelated}
+#hud{display:block;padding:0}
+#hud button{position:absolute}#hud>*{pointer-events:auto}
+#buka{left:max(10px,env(safe-area-inset-left,0px));top:8px;width:84px;height:84px;padding:0;overflow:hidden;border-radius:6px}
+#peta{width:100%;height:100%;object-fit:contain;display:block;background:none}
+#stat{position:absolute;left:calc(max(10px,env(safe-area-inset-left,0px)) + 92px);top:8px;font-size:12px}
+#atasKanan{flex-wrap:wrap;justify-content:flex-end;max-width:420px;position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:10px;display:flex;gap:14px;align-items:center}
+#hud #atasKanan button{position:relative}
+#kiriTengah{position:absolute;left:24px;top:44%}#kiriTengah .belah{position:relative!important}
+#bawahTengah{position:absolute;left:0;right:0;bottom:6px;text-align:center;pointer-events:none!important;text-shadow:0 1px 3px #000}
+#hud .belah{width:56px;height:56px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;isolation:isolate}
+.belah::before{content:"";position:absolute;inset:8px;transform:rotate(45deg);background:#d8dde866;border:1.5px solid #fff;border-radius:4px;z-index:-1}
+.belah span{font-size:20px}.belah small{font-size:8px;margin-top:2px;text-shadow:0 1px 2px #000}
+.belah:active::before,.belah.tekan::before{background:#2ee6c5aa}
+#hud .kecil{width:38px;height:38px}.kecil::before{inset:5px!important}.kecil span{font-size:13px!important}
+#hud .besar{width:80px;height:80px}.besar::before{inset:12px!important}.besar span{font-size:36px!important}
+#hud .raksasa{width:104px;height:104px}.raksasa::before{inset:15px!important;border-color:#2ee6c5!important;border-width:2px!important}.raksasa span{font-size:30px!important}
+.p-kiri{left:max(18px,env(safe-area-inset-left,0px));bottom:16px}.p-kanan{left:calc(max(18px,env(safe-area-inset-left,0px)) + 92px);bottom:16px}
+.p-gas{right:max(8px,env(safe-area-inset-right,0px));bottom:14px}.p-rem{right:112px;bottom:28px}.p-turun{right:178px;bottom:24px}.p-mundur{right:172px;bottom:90px}
+.p-angkat{right:86px;bottom:96px}.p-lompat{right:20px;bottom:130px}
+#menu #pModif{flex-direction:row;padding:0;overflow:hidden;height:80%;width:54%;border-radius:8px}
+#pModif[hidden]{display:none!important}
+#rel{width:62px;overflow-y:auto;background:#0006;display:flex;flex-direction:column;flex:none}
+#rel button{border:0;border-radius:0;background:none;font-size:10px;padding:6px 0}#rel button b{display:block;font-size:17px}
+#rel button.pilih{color:var(--aksen);background:#ffffff14}
+#isiModif{flex:1;min-width:0;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+h3{margin:0;font-size:16px;text-transform:uppercase}
+#opsi{display:flex;flex-direction:column;gap:8px}
+.kartu{display:flex;gap:6px;overflow-x:auto;flex:none}
+.kartu button{flex:none;width:88px;padding:3px;border-radius:6px;font-size:10px}.kartu img{width:100%;height:50px;object-fit:cover;background:#cfd6e4;border-radius:4px;display:block}
+.geser{height:18px;border-radius:9px;border:2px solid #fff;touch-action:none;flex:none}
+#info{position:fixed;left:0;right:0;top:27%}
+#sore{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 68%,#10181855)}
+#aksi{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:var(--aksen);color:#14213d;border:0;padding:10px 20px;z-index:2}
+#tbPintu{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:#ffd21f;color:#14213d;border:0;padding:10px 20px;z-index:2}
+#tbBalap{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#fff;color:#c4161c;border:3px solid #c4161c;padding:8px 20px;z-index:2}
+#jendelaAksi{z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b1224e6;pointer-events:auto;text-align:center}
+#jendelaAksi h2{margin:0;color:var(--aksen)}#pIsi{justify-content:center;max-width:460px}
+#kiriTengah{display:flex;gap:10px}
+#buka2{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:repeating-linear-gradient(0deg,#000 0 3px,#0d0d0d 3px 4px);color:#fff;text-align:center;animation:pudar .6s ease 3s forwards}
+.j1{font-size:62px;font-weight:900;letter-spacing:6px;animation:masuk .9s cubic-bezier(.2,1.4,.4,1) both}
+.j2{font-size:44px;font-weight:900;letter-spacing:18px;background:#fff;color:#000;padding:2px 12px 2px 30px;animation:masuk .9s cubic-bezier(.2,1.4,.4,1) .45s both}
+.j3{font-size:14px;letter-spacing:5px;border-block:2px solid #fff;padding:6px 0;margin-top:6px;animation:masuk .9s ease 1s both}
+#buka2 small{color:#aaa}
+@keyframes masuk{from{opacity:0;transform:translateX(-60vw) skewX(-20deg)}to{opacity:1;transform:none}}
+@keyframes kedip{to{opacity:.35}}@keyframes pudar{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.j1,.j2,.j3{animation:none}}
+#menu,#menu *,#jendelaAksi,#jendelaAksi *{touch-action:none}
+#jendelaAksi{overflow:auto;justify-content:safe center!important}#pTutup{flex:none}
+#akhir{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:var(--gelap);pointer-events:auto}
+#akhir h2{margin:0;font-size:28px;color:var(--aksen)}
+[hidden]{display:none!important}
+/* gaya tombol belah ketupat abu-abu */
+#hud,#aba{font-family:'Russo One','Chakra Petch','Arial Narrow',system-ui,sans-serif}
+.belah::before{background:#6b737a80;border:1px solid #ffffffd0;border-radius:2px;box-shadow:inset 0 0 0 4px #ffffff1f}
+.belah small{font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.3px}
+#hud .raksasa::before{border-color:#f2c230!important;box-shadow:inset 0 0 0 7px #ffffff26}
+#hud #atasKanan{gap:8px;flex-wrap:nowrap;max-width:none}
+#hud #atasKanan .teks{width:42px;height:42px;font-size:8px;text-align:center;border:0;background:none;padding:2px;text-shadow:0 1px 2px #000;overflow-wrap:anywhere}
+#hud #atasKanan .teks::before{inset:5px}
+#buka{width:86px;height:86px;border:2px solid #ffffff80;border-radius:2px;background:#5d8a45}
+#stat{background:none;padding:0;left:calc(max(10px,env(safe-area-inset-left,0px)) + 94px);text-shadow:0 1px 3px #000;letter-spacing:.3px}
+.uang{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:126px;background:#0c0d10d0;padding:4px 8px;margin-bottom:3px}
+.uang i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe77a,#e0a200);box-shadow:inset 0 0 0 2px #b88300}
+#posisi{font-size:13px;text-transform:uppercase}#posisi em{font-style:normal;color:#ffd21f}#sisa{font-size:10px;text-transform:uppercase}
+#aba{color:#ffd21f;font-style:normal;font-size:60px;letter-spacing:2px;text-shadow:0 3px 0 #7a5600,0 0 12px #0008}
+#kmh{font-size:11px}#kmh b{font-size:26px;font-weight:400;margin-right:4px}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
-</body>
-</html>
+<body>
+<div id="gagal" style="position:fixed;inset:0;z-index:2147483647;background:#111a2e;color:#fff;overflow:auto;padding:28px;font:17px/1.55 system-ui,sans-serif">
+<h2 style="margin:0 0 10px">Game belum bisa jalan di sini</h2>
+<p id="sebab">JavaScript tidak aktif. Biasanya karena file dibuka lewat pratinjau atau "Penampil HTML".</p>
+<p><b>Caranya:</b> buka game lewat <b>link (https://…)</b> di aplikasi <b>Chrome</b> atau <b>Safari</b>, bukan dengan mengetuk file yang diunduh.</p>
+</div>
+<script>(function(){var s=document.getElementById('sebab');s.textContent='Sedang memuat game…';
+window.__gagal=function(e){if(!document.getElementById('gagal'))return;var m=String(e&&e.message||e);s.textContent=(/webgl/i.test(m)?'Browser ini tidak bisa menampilkan grafik 3D (WebGL). Tutup aplikasi lain lalu coba di Chrome.':'Game gagal dimulai.')+' Kode: '+m.slice(0,160)};
+addEventListener('error',window.__gagal)})()</script>
+<main id="bingkai">
+<canvas id="c"></canvas>
+<div id="sore"></div>
+<div id="menu" class="lapis">
+  <div class="atas"><h1>Gowes Kampung</h1><div class="baris"><button id="bisu" aria-label="Suara"></button><button id="pc">Komputer</button><button id="mutu"></button><button id="jepret">Foto</button><div class="kotak">Uang <span id="koin">Rp0</span></div></div></div>
+  <div class="panel" id="pModif" hidden>
+    <div id="rel"></div>
+    <div id="isiModif">
+      <div class="baris"><button id="kembali">‹ Kembali</button><button id="zMin" aria-label="Jauhkan">−</button><button id="zPlus" aria-label="Dekatkan">+</button><button id="reset">Reset</button></div>
+      <h3 id="judulKat"></h3>
+      <div id="opsi"></div>
+      <div id="tGambar" class="baris"><label class="unggah">Pasang gambarmu<input id="foto" type="file" accept="image/*" hidden></label><button id="hapusFoto">Hapus gambar</button></div>
+      <div id="hasil2" role="status"></div>
+      <button id="model" hidden></button>
+    </div>
+  </div>
+  <div class="panel" id="pUtama">
+    <div class="baris"><button id="keModif" style="flex:1;border-color:var(--aksen)">Modif motor</button></div>
+    <div id="toko" class="baris"></div>
+    <div class="baris"><input id="kode" placeholder="Kode redeem" aria-label="Kode redeem" maxlength="20" autocomplete="off" autocapitalize="characters"><button id="tukar">Tukar</button></div>
+    <div id="hasil" role="status"></div>
+    
+    
+    
+    <div class="baris"><button id="upgrade"></button></div>
+    <div id="daftar" class="baris"></div>
+  </div>
+</div>
+<div id="hud" class="lapis" hidden>
+  <button id="buka" aria-label="Buka peta"><canvas id="peta" width="128" height="192"></canvas></button>
+  <div id="stat" class="kotak"><div class="uang"><i></i><span id="koinHud">Rp0</span></div><div id="posisi"></div><div id="sisa"></div><div class="bar"><div id="isi"></div></div><div id="persen"></div></div>
+  <div id="atasKanan"><button class="belah teks" id="mutu2"></button><button class="belah teks" id="bisu2" aria-label="Suara"></button><button class="belah teks" id="cuaca"></button><button class="belah teks" id="rekam">Rekam</button><button class="belah kecil" id="lihat" aria-label="Ganti kamera"><span>⟲</span></button><button class="belah kecil" id="jepret2" aria-label="Foto"><span>📷</span></button><button class="belah kecil" id="jeda" aria-label="Jeda"><span>❚❚</span></button></div>
+  <div id="kiriTengah"><button class="belah kecil" id="gigi" aria-label="Ganti kecepatan"><span>⚡</span><small id="gigiT"></small></button><button class="belah kecil" id="putar" aria-label="Putar kamera 360 derajat"><span>↻</span><small>360°</small></button><button class="belah kecil" id="klakson" aria-label="Klakson"><span>📢</span></button></div>
+  <div id="bawahTengah"><div id="info"></div><div id="kmh">0 km/j</div></div>
+  <button class="belah besar p-kiri" id="kiri" aria-label="Belok kiri"><span>‹</span></button><button class="belah besar p-kanan" id="kanan" aria-label="Belok kanan"><span>›</span></button><button class="belah raksasa p-gas" id="gas" aria-label="GAS"><span>︽</span><small id="gasT">GAS</small></button><button class="belah p-rem" id="rem" aria-label="REM"><span>⊖</span><small id="remT">REM</small></button><button class="belah p-turun" id="turun" aria-label="TURUN"><span>⇥</span><small id="turunT">TURUN</small></button><button class="belah p-mundur" id="mundur" aria-label="MUNDUR"><span>︾</span><small id="mundurT">MUNDUR</small></button><button class="belah p-angkat" id="angkat" aria-label="ANGKAT"><span>🚲</span><small id="angkatT">ANGKAT</small></button><button class="belah p-lompat" id="lompat" aria-label="LOMPAT"><span>⤒</span><small id="lompatT">LOMPAT</small></button>
+</div>
+<div id="aba"></div>
+<button id="aksi" hidden></button>
+<button id="tbPintu" hidden>Buka pintu</button>
+<button id="tbBalap" hidden>Mulai balapan</button>
+<div id="jendelaAksi" class="lapis" hidden><h2 id="pJudul"></h2><div id="pTeks" role="status"></div><div id="pIsi" class="baris"></div><button id="pTutup">Tutup</button></div>
+<div id="galeri" class="lapis" hidden><div id="isiGaleri"></div><div id="catatan"></div><div class="baris"><a id="unduh" hidden>Simpan</a><button id="tutupGaleri">Tutup</button></div></div>
+<div id="besar" class="lapis" hidden><div id="petunjuk" class="kotak"></div><canvas id="petaBesar" width="384" height="576"></canvas><div class="baris"><button id="hapus">Hapus tanda</button><button id="tutup">Tutup peta</button></div></div>
+<div id="akhir" class="lapis" hidden><h2 id="judul"></h2><div id="pesan"></div><button id="lanjut">Lanjutkan</button><button id="keluar">Ke bengkel</button></div>
+<div id="buka2"><div class="j1">HALOHALO</div><div class="j2">GAME</div><div class="j3">SEPEDA LISTRIK LIVE</div><small>Ketuk untuk mulai</small></div>
+</main>
+<script>
+/**
+ * @license
+ * Copyright 2010-2021 Three.js Authors
+ * SPDX-License-Identifier: MIT
+ */
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).THREE={})}(this,(function(t){"use strict";const e="128",n=100,i=300,r=301,s=302,a=303,o=304,l=306,c=307,h=1e3,u=1001,d=1002,p=1003,m=1004,f=1005,g=1006,v=1007,y=1008,x=1009,_=1012,w=1014,b=1015,M=1016,S=1020,T=1022,E=1023,A=1026,L=1027,R=33776,C=33777,P=33778,D=33779,I=35840,N=35841,B=35842,z=35843,F=37492,O=37496,H=2300,G=2301,U=2302,k=2400,V=2401,W=2402,j=2500,q=2501,X=3e3,Y=3001,Z=3007,J=3002,Q=3004,K=3005,$=3006,tt=7680,et=35044,nt=35048,it="300 es";class rt{addEventListener(t,e){void 0===this._listeners&&(this._listeners={});const n=this._listeners;void 0===n[t]&&(n[t]=[]),-1===n[t].indexOf(e)&&n[t].push(e)}hasEventListener(t,e){if(void 0===this._listeners)return!1;const n=this._listeners;return void 0!==n[t]&&-1!==n[t].indexOf(e)}removeEventListener(t,e){if(void 0===this._listeners)return;const n=this._listeners[t];if(void 0!==n){const t=n.indexOf(e);-1!==t&&n.splice(t,1)}}dispatchEvent(t){if(void 0===this._listeners)return;const e=this._listeners[t.type];if(void 0!==e){t.target=this;const n=e.slice(0);for(let e=0,i=n.length;e<i;e++)n[e].call(this,t);t.target=null}}}const st=[];for(let t=0;t<256;t++)st[t]=(t<16?"0":"")+t.toString(16);let at=1234567;const ot=Math.PI/180,lt=180/Math.PI;function ct(){const t=4294967295*Math.random()|0,e=4294967295*Math.random()|0,n=4294967295*Math.random()|0,i=4294967295*Math.random()|0;return(st[255&t]+st[t>>8&255]+st[t>>16&255]+st[t>>24&255]+"-"+st[255&e]+st[e>>8&255]+"-"+st[e>>16&15|64]+st[e>>24&255]+"-"+st[63&n|128]+st[n>>8&255]+"-"+st[n>>16&255]+st[n>>24&255]+st[255&i]+st[i>>8&255]+st[i>>16&255]+st[i>>24&255]).toUpperCase()}function ht(t,e,n){return Math.max(e,Math.min(n,t))}function ut(t,e){return(t%e+e)%e}function dt(t,e,n){return(1-n)*t+n*e}function pt(t){return 0==(t&t-1)&&0!==t}function mt(t){return Math.pow(2,Math.ceil(Math.log(t)/Math.LN2))}function ft(t){return Math.pow(2,Math.floor(Math.log(t)/Math.LN2))}var gt=Object.freeze({__proto__:null,DEG2RAD:ot,RAD2DEG:lt,generateUUID:ct,clamp:ht,euclideanModulo:ut,mapLinear:function(t,e,n,i,r){return i+(t-e)*(r-i)/(n-e)},inverseLerp:
